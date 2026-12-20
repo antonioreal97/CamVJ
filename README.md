@@ -88,9 +88,12 @@ Para saber qual build está numa máquina, sem abrir o app:
 O mesmo número aparece no cabeçalho da interface (ao lado da marca) e na
 primeira linha do log — é o que se lê depois do show, no arquivo.
 
-O script Windows (`scripts/package_windows.ps1`) já existe; falta só rodar o
-build Release numa máquina com Visual Studio. Detalhes em
-[docs/BUILD.md](docs/BUILD.md#distribution-packages).
+O pacote Windows é gerado pelo GitHub Actions (workflow `windows`). A versão
+mais recente publicada fica sempre neste link:
+<https://github.com/antonioreal97/CamVJ/releases/latest/download/CamVJ-windows-x64.zip>.
+Descompacte e rode `CamVJ.exe` (a pasta `shaders\` fica ao lado). O build
+Windows ainda não foi validado num PC real e não tem tracking automático.
+Detalhes em [docs/BUILD.md](docs/BUILD.md#windows-package-workflow).
 
 ## O que o M0 faz
 

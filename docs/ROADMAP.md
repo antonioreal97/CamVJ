@@ -288,8 +288,11 @@ pipeline (`AGENTS.md` §4).
 - General application config remains absent. Scene presets, venue boot and
   overlay manifests use deliberately scoped hand-written JSON schemas.
 - CI — macOS self-hosted gate exists (`.github/workflows/ci.yml`: build,
-  CTest, `--check-shaders`, headless 200). Windows CI and package CD are
-  still open; setup notes are in [BUILD.md](BUILD.md#continuous-integration).
+  CTest, `--check-shaders`, headless 200). Windows is built, tested and
+  packaged on a GitHub-hosted runner (`.github/workflows/windows.yml`), and a
+  `v*` tag publishes the ZIP to the release; the D3D11 path is compiled but
+  still unvalidated on real Windows hardware. Setup notes are in
+  [BUILD.md](BUILD.md#continuous-integration).
 - Packages are unsigned: no Apple Developer ID / notarization, no Windows
   Authenticode. Versioning and the release steps are in
   [BUILD.md](BUILD.md#versioning).

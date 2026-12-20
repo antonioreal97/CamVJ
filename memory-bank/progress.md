@@ -307,7 +307,12 @@ Usar isso. Não marcar FX-007/008/009 como feitos.
 - Sem GPU no sandbox → headless falha com “No Metal device”. Não é regressão
   do engine. Cloud agent Linux não configura o projeto (só Win/macOS).
 - CI macOS: `.github/workflows/ci.yml` (self-hosted ARM64 + GPU). Sem
-  runner registrado o job fica em fila. Windows CI e CD ainda não.
+  runner registrado o job fica em fila. Windows: `.github/workflows/windows.yml`
+  (runner hospedado `windows-2022`) compila, roda CTest, `--check-shaders` e
+  headless 200 e publica o ZIP como artefato; tag `vX.Y.Z` (igual ao
+  CMakeLists) anexa o ZIP no release + `CamVJ-windows-x64.zip` de nome fixo.
+  Primeira compilação Windows em 2026-12-19 (PR #8): 3 erros D3D11/MF/ImGui e
+  `line` reservado no HLSL do `fm_raster`. Nunca rodou em PC Windows real.
 - Identidade CamVJ aplicada na UI ImGui (`src/ui/Theme.*`); SVGs em `assets/files/`.
 - Câmera USB (FX30 UVC) plugada com o app aberto não aparecia até o restart;
   hotplug AVFoundation + formato 1080p explícito (2026-09-08).

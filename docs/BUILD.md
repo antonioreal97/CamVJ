@@ -427,8 +427,36 @@ ctest --test-dir build-ci --output-on-failure
 ```
 
 A machine without Metal cannot run the headless step. GitHub-hosted macOS
-runners are not used for this workflow for that reason. Windows CI is out of
-scope for now; the production D3D11 path is still validated locally.
+runners are not used for this workflow for that reason.
+
+### Windows package workflow
+
+[`.github/workflows/windows.yml`](../.github/workflows/windows.yml) runs on a
+GitHub-hosted `windows-2022` runner (free: the repository is public). It is
+not a required check; `macos` stays the merge gate.
+
+Triggers: pull requests to `main`, pushes to `main`, tags `v*`, and manual
+runs (**Actions › windows › Run workflow**). Steps: Release build with Visual
+Studio 2022, CTest, `--check-shaders`, then `scripts/package_windows.ps1`,
+whose headless 200-frame smoke runs from the staged folder. The runner has no
+GPU; Direct3D 11 still creates a feature level 11_1 device on the Microsoft
+Basic Render Driver, which is enough for the headless gate and proves nothing
+about a real display, camera or frame rate.
+
+Every run uploads the unpacked `CamVJ/` folder as the artifact
+`CamVJ-<version>-<sha7>-windows-x64` (kept 90 days; downloading needs a
+GitHub login). A tag `vX.Y.Z` also attaches the ZIP to that tag's GitHub
+release, creating the release when it does not exist. The tag must equal the
+version in `CMakeLists.txt` or the job fails before publishing. Two copies go
+up, the versioned ZIP and `CamVJ-windows-x64.zip`, whose name never changes,
+so this link always serves the newest release:
+
+```text
+https://github.com/antonioreal97/CamVJ/releases/latest/download/CamVJ-windows-x64.zip
+```
+
+The macOS DMG is not built by any workflow; it is still made with
+`scripts/package_macos.sh` and attached by hand.
 
 ### Self-hosted runner setup
 
@@ -553,6 +581,10 @@ anywhere and run `CamVJ.exe`. SmartScreen may warn on first launch — choose
 
 Options: `-BuildDir`, `-Version`, `-SkipSmoke`. Without `-Version` the version
 comes from `CMakeLists.txt` — see [Versioning](#versioning).
+
+The MSVC runtime is linked statically (`CMAKE_MSVC_RUNTIME_LIBRARY`), so the
+ZIP runs without the Visual C++ Redistributable. CI builds the same ZIP on
+every run — see [Windows package workflow](#windows-package-workflow).
 
 ---
 
