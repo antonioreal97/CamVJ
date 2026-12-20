@@ -206,7 +206,7 @@ std::vector<PresetListEntry> listUserPresets(std::string& error)
         std::string loadError;
         if (!loadUserPreset(entry.path().stem().string(), preset, loadError))
         {
-            ATEMFX_LOG_WARN("Skipping preset %s: %s", entry.path().filename().c_str(),
+            ATEMFX_LOG_WARN("Skipping preset %s: %s", pathToUtf8(entry.path().filename()).c_str(),
                             loadError.c_str());
             continue;
         }
