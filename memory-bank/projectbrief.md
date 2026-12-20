@@ -49,8 +49,9 @@ separado `--list-decklink`, com SDK opcional no Windows e stub nos demais
 builds. Build e placa Windows ainda precisam ser validados antes de marcar
 FX-010 done. Captura/saída DeckLink e ATEM não foram implementados.
 
-Versão: **1.0.0** — origem única em `project(AtemFx VERSION ...)` no
-`CMakeLists.txt`, mesma da tag `v1.0.0`. Procedimento em
+Versão: **1.1.0** — origem única em `project(AtemFx VERSION ...)` no
+`CMakeLists.txt`, mesma da tag `v1.1.0` (primeira com ZIP Windows; `v1.0.0`
+foi só macOS). Procedimento em
 `docs/BUILD.md#versioning`.
 
 Documentos canônicos (inglês): `AGENTS.md`, `docs/ARCHITECTURE.md`,

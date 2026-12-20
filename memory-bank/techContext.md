@@ -34,14 +34,14 @@ Com `BUILD_TESTING=ON` (default), há dez checks: `parameter_automation`,
 
 ## Versão
 
-Origem única: `project(AtemFx VERSION 1.0.0)` na linha 3 do `CMakeLists.txt`.
+Origem única: `project(AtemFx VERSION 1.1.0)` na linha 3 do `CMakeLists.txt`.
 CMake carimba o binário com `ATEMFX_VERSION`; `src/core/Version.h` publica
 como `atemfx::kVersion`, e dele saem `--version`, o banner do `--help`, o log
 de startup, o banner de timing do headless e o strip cinza do cabeçalho da UI.
 Dela também saem `MACOSX_BUNDLE_BUNDLE_VERSION` /
 `MACOSX_BUNDLE_SHORT_VERSION_STRING` e o número no nome do DMG/ZIP quando
 `-v` / `-Version` não é passado. Build fora deste CMake reporta `0.0.0-dev`. Hoje
-**1.0.0**, igual à tag `v1.0.0` e ao release. Binário (`atem_fx`) e bundle id
+**1.1.0**, igual à tag `v1.1.0` e ao release. Binário (`atem_fx`) e bundle id
 (`fx.atem.engine`) não são versionados e não mudam — bundle id novo invalida a
 permissão de câmera. Passo a passo em `docs/BUILD.md#versioning`.
 
