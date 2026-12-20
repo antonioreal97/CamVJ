@@ -42,9 +42,9 @@ fragment float4 fragment_main(VSOutput in [[stage_in]],
     const float phase = axis * frequency * kTwoPi + lumaC * modulation * kTwoPi + c.time * speed;
     const float s     = sin(phase) * 0.5 + 0.5;
     const float width = max(lineWidth, 0.004);
-    float line = smoothstep(threshold - width, threshold + width, s);
-    line *= smoothstep(0.02, 0.10, luma);
+    float stripe = smoothstep(threshold - width, threshold + width, s);
+    stripe *= smoothstep(0.02, 0.10, luma);
 
-    const float3 raster = original.rgb * line;
+    const float3 raster = original.rgb * stripe;
     return mix(original, float4(raster, original.a), amount);
 }
