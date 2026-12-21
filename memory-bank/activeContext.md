@@ -198,7 +198,8 @@ Pedido anterior (2026-09-08): pacotes de distribuição unsigned —
 `scripts/package_macos.sh` → `dist/CamVJ-<ver>-macos.dmg` (CamVJ.app +
 Applications); `scripts/package_windows.ps1` → ZIP com CamVJ.exe + shaders.
 Bundle id / binário macOS inalterados. Sem codesign/notarização nesta etapa.
-Validação Windows do script pendente (precisa de máquina VS).
+Desde 2026-12-19 o ZIP Windows sai do GitHub Actions (`windows.yml`); falta
+validar num PC Windows real (janela, câmera MF, saída para o telão).
 
 Pedido anterior (2026-09-08): ícone do app no Dock/Finder — `assets/macos/CamVJ.icns`
 gerado de `assets/files/camvj-icon-1024.png`, `CFBundleIconFile` no plist e

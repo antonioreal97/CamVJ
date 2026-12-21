@@ -55,9 +55,9 @@ Arquivos nos [Releases do GitHub](https://github.com/antonioreal97/CamVJ/release
 | Sistema | Status | Arquivo | O que fazer |
 | ------- | ------ | ------- | ----------- |
 | **macOS** (Apple Silicon, 11+) | Disponível | `CamVJ-<versão>-macos-arm64.dmg` | Abrir o DMG → arrastar **CamVJ** para **Applications** → abrir o app |
-| **Windows** (x64, 10 1703+) | Em breve | `CamVJ-<versão>-windows-x64.zip` | Extrair a pasta → abrir `CamVJ/CamVJ.exe` |
+| **Windows** (x64, 10 1703+) | Disponível (não validado em PC real) | `CamVJ-<versão>-windows-x64.zip` | Extrair a pasta → abrir `CamVJ/CamVJ.exe` |
 
-Exemplo atual: `CamVJ-1.0.0-macos-arm64.dmg`. A build publicada hoje é
+Exemplo atual: `CamVJ-1.1.0-macos-arm64.dmg`. A build publicada hoje é
 `arm64`; o projeto também pode ser compilado localmente em um Mac Intel, mas
 esse binário ainda não é distribuído e o pacote não é universal.
 
@@ -65,7 +65,7 @@ esse binário ainda não é distribuído e o pacote não é universal.
 app → **Abrir**. Autorize a câmera quando pedido (ou em **Ajustes do Sistema ›
 Privacidade e Segurança › Câmera**).
 
-Quando o ZIP Windows existir: se o SmartScreen avisar, use **Mais informações**
+**Windows.** Se o SmartScreen avisar, use **Mais informações**
 → **Executar assim mesmo** (só se você confiar na build). A pasta `shaders/`
 precisa ficar ao lado do `CamVJ.exe`.
 
@@ -76,21 +76,24 @@ Quem gera o DMG a partir do código (Mac, após build Release):
 ```
 
 A versão sai do `project(... VERSION ...)` do `CMakeLists.txt` — hoje
-**1.0.0**, a mesma da tag `v1.0.0` e do release. `-v` só serve para gerar um
+**1.1.0**, a mesma da tag `v1.1.0` e do release. `-v` só serve para gerar um
 pacote fora dessa numeração.
 
 Para saber qual build está numa máquina, sem abrir o app:
 
 ```bash
-./build/bin/atem_fx --version      # CamVJ 1.0.0 (Metal)
+./build/bin/atem_fx --version      # CamVJ 1.1.0 (Metal)
 ```
 
 O mesmo número aparece no cabeçalho da interface (ao lado da marca) e na
 primeira linha do log — é o que se lê depois do show, no arquivo.
 
-O script Windows (`scripts/package_windows.ps1`) já existe; falta só rodar o
-build Release numa máquina com Visual Studio. Detalhes em
-[docs/BUILD.md](docs/BUILD.md#distribution-packages).
+O pacote Windows é gerado pelo GitHub Actions (workflow `windows`). A versão
+mais recente publicada fica sempre neste link:
+<https://github.com/antonioreal97/CamVJ/releases/latest/download/CamVJ-windows-x64.zip>.
+Descompacte e rode `CamVJ.exe` (a pasta `shaders\` fica ao lado). O build
+Windows ainda não foi validado num PC real e não tem tracking automático.
+Detalhes em [docs/BUILD.md](docs/BUILD.md#windows-package-workflow).
 
 ## O que o M0 faz
 

@@ -8,6 +8,11 @@
 #include "platform/Window.h"
 #include "platform/win32/Win32MessageHook.h"
 
+// imgui_impl_win32.h leaves this declaration commented out so the header does
+// not drag <windows.h> into every user; the backend expects us to declare it.
+extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam,
+                                                             LPARAM lParam);
+
 // The Windows half of UiLayer. Layout and styling live in ui/UiLayer.cpp and
 // are shared with the macOS build; only ImGui's platform and renderer backends
 // differ.

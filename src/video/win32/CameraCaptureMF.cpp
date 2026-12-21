@@ -364,7 +364,7 @@ std::vector<VideoSourceDescriptor> enumerateCameras()
         const std::string symbolicLink =
             readStringAttribute(devices[i], MF_DEVSOURCE_ATTRIBUTE_SOURCE_TYPE_VIDCAP_SYMBOLIC_LINK);
         const std::string friendlyName =
-            readStringAttribute(devices[i], MF_DEVSOURCE_ATTRIBUTE_SOURCE_TYPE_VIDCAP_FRIENDLY_NAME);
+            readStringAttribute(devices[i], MF_DEVSOURCE_ATTRIBUTE_FRIENDLY_NAME);
 
         if (!symbolicLink.empty())
         {

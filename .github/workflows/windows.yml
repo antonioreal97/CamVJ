@@ -1,0 +1,106 @@
+# CamVJ Windows package — GitHub-hosted Windows runner.
+#
+# Builds the Direct3D 11 backend, runs CTest and --check-shaders, then
+# scripts/package_windows.ps1 (which runs --headless --frames 200 from the
+# staged folder) and publishes the unpacked CamVJ/ folder as a workflow
+# artifact. The artifact download is the ZIP.
+#
+# A pushed tag vX.Y.Z also attaches the ZIP to the GitHub release of that tag,
+# creating the release if it does not exist yet. The tag must match
+# project(AtemFx VERSION X.Y.Z) in CMakeLists.txt, or the job fails before
+# publishing. Two copies go up: CamVJ-X.Y.Z-windows-x64.zip, and
+# CamVJ-windows-x64.zip, whose name never changes, so
+# releases/latest/download/CamVJ-windows-x64.zip is a permanent link.
+#
+# Not a required check: the protection gate is still the `macos` job in
+# ci.yml. See docs/BUILD.md § Windows — ZIP.
+
+name: windows
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    tags: ['v*']
+
+concurrency:
+  group: windows-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: windows
+    runs-on: windows-2022
+    timeout-minutes: 45
+    permissions:
+      contents: write   # only the tag release step writes; everything else reads
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Read version
+        id: version
+        shell: pwsh
+        run: |
+          $cmake = Get-Content CMakeLists.txt -Raw
+          if ($cmake -notmatch 'project\(AtemFx VERSION ([0-9]+\.[0-9]+\.[0-9]+)') {
+            throw "no PROJECT_VERSION in CMakeLists.txt"
+          }
+          $sha = "${{ github.sha }}".Substring(0, 7)
+          "version=$($Matches[1])" >> $env:GITHUB_OUTPUT
+          "artifact=CamVJ-$($Matches[1])-$sha-windows-x64" >> $env:GITHUB_OUTPUT
+
+      - name: Tag matches version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $expected = "v${{ steps.version.outputs.version }}"
+          if ("${{ github.ref_name }}" -ne $expected) {
+            throw "tag ${{ github.ref_name }} does not match CMakeLists.txt version ($expected)"
+          }
+
+      - name: Configure
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: CTest
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Check shaders
+        run: .\build\bin\Release\atem_fx.exe --check-shaders
+
+      - name: Package (includes headless smoke)
+        shell: pwsh
+        run: .\scripts\package_windows.ps1 -BuildDir build -Version ${{ steps.version.outputs.version }}
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.version.outputs.artifact }}
+          path: dist/windows/
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Publish to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag     = "${{ github.ref_name }}"
+          $version = "${{ steps.version.outputs.version }}"
+          $zip     = "dist/CamVJ-$version-windows-x64.zip"
+          $stable  = "dist/CamVJ-windows-x64.zip"
+          Copy-Item $zip $stable
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag --title "CamVJ $version" --generate-notes --verify-tag
+            if ($LASTEXITCODE -ne 0) { throw "gh release create failed" }
+          }
+          gh release upload $tag $zip $stable --clobber
+          if ($LASTEXITCODE -ne 0) { throw "gh release upload failed" }

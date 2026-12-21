@@ -110,7 +110,8 @@ private:
 class D3D11TargetPool final : public TargetPool
 {
 public:
-    bool create(ID3D11Device* device, uint32_t width, uint32_t height, DXGI_FORMAT format);
+    bool create(ID3D11Device* device, ID3D11DeviceContext* context, uint32_t width,
+                uint32_t height, DXGI_FORMAT format);
 
     // CPU-writable and sample-only: dynamic BGRA8, for capture frames arriving
     // in system memory. A dynamic texture cannot also be a render target.

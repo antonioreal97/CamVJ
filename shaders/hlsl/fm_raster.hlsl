@@ -41,9 +41,9 @@ float4 main(VSOutput input) : SV_Target
     float phase = axis * frequency * kTwoPi + lumaC * modulation * kTwoPi + uTime * speed;
     float s     = sin(phase) * 0.5 + 0.5;
     float width = max(lineWidth, 0.004);
-    float line  = smoothstep(threshold - width, threshold + width, s);
-    line *= smoothstep(0.02, 0.10, luma);
+    float stripe = smoothstep(threshold - width, threshold + width, s);
+    stripe *= smoothstep(0.02, 0.10, luma);
 
-    float3 raster = original.rgb * line;
+    float3 raster = original.rgb * stripe;
     return lerp(original, float4(raster, original.a), amount);
 }

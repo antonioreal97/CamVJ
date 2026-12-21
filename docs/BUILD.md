@@ -427,8 +427,36 @@ ctest --test-dir build-ci --output-on-failure
 ```
 
 A machine without Metal cannot run the headless step. GitHub-hosted macOS
-runners are not used for this workflow for that reason. Windows CI is out of
-scope for now; the production D3D11 path is still validated locally.
+runners are not used for this workflow for that reason.
+
+### Windows package workflow
+
+[`.github/workflows/windows.yml`](../.github/workflows/windows.yml) runs on a
+GitHub-hosted `windows-2022` runner (free: the repository is public). It is
+not a required check; `macos` stays the merge gate.
+
+Triggers: pull requests to `main`, pushes to `main`, tags `v*`, and manual
+runs (**Actions › windows › Run workflow**). Steps: Release build with Visual
+Studio 2022, CTest, `--check-shaders`, then `scripts/package_windows.ps1`,
+whose headless 200-frame smoke runs from the staged folder. The runner has no
+GPU; Direct3D 11 still creates a feature level 11_1 device on the Microsoft
+Basic Render Driver, which is enough for the headless gate and proves nothing
+about a real display, camera or frame rate.
+
+Every run uploads the unpacked `CamVJ/` folder as the artifact
+`CamVJ-<version>-<sha7>-windows-x64` (kept 90 days; downloading needs a
+GitHub login). A tag `vX.Y.Z` also attaches the ZIP to that tag's GitHub
+release, creating the release when it does not exist. The tag must equal the
+version in `CMakeLists.txt` or the job fails before publishing. Two copies go
+up, the versioned ZIP and `CamVJ-windows-x64.zip`, whose name never changes,
+so this link always serves the newest release:
+
+```text
+https://github.com/antonioreal97/CamVJ/releases/latest/download/CamVJ-windows-x64.zip
+```
+
+The macOS DMG is not built by any workflow; it is still made with
+`scripts/package_macos.sh` and attached by hand.
 
 ### Self-hosted runner setup
 
@@ -463,24 +491,25 @@ One source of truth: `project(AtemFx VERSION x.y.z)` on line 3 of
 version reads that. Nothing repeats the number by hand.
 
 ```bash
-./build/bin/atem_fx --version      # CamVJ 1.0.0 (Metal)
+./build/bin/atem_fx --version      # CamVJ 1.1.0 (Metal)
 ```
 
 Four places show it, all from the same constant:
 
 | Where | Looks like |
 | --- | --- |
-| `--version` and the `--help` banner | `CamVJ 1.0.0 (Metal)` |
-| the startup log, and the headless timing banner | `CamVJ 1.0.0 ready: Metal backend, processing 1920x1080` |
-| the UI header, in the grey strip beside the wordmark | `v1.0.0    1920x1080    Metal` |
-| the macOS bundle and the package file name | `CamVJ-1.0.0-macos-arm64.dmg` |
+| `--version` and the `--help` banner | `CamVJ 1.1.0 (Metal)` |
+| the startup log, and the headless timing banner | `CamVJ 1.1.0 ready: Metal backend, processing 1920x1080` |
+| the UI header, in the grey strip beside the wordmark | `v1.1.0    1920x1080    Metal` |
+| the macOS bundle and the package file name | `CamVJ-1.1.0-macos-arm64.dmg` |
 
 `--version` is answered before anything else is parsed, like `--help`: it opens
 no device and is never refused for the company it keeps on the command line.
 A build made outside this CMake (an IDE indexer, a hand compile) has no
 `ATEMFX_VERSION` and reports `0.0.0-dev` rather than claiming a release.
 
-Current version: **1.0.0**, matching the `v1.0.0` tag and the GitHub release.
+Current version: **1.1.0**, the first with a Windows package. `v1.0.0` is the
+earlier macOS-only release.
 
 To release a new version:
 
@@ -488,7 +517,9 @@ To release a new version:
 2. reconfigure and build Release, then run the headless gate and CTest;
 3. package (below) and check that `--version` and the file name both carry the
    new number;
-4. tag `vX.Y.Z` on the commit that carries the bump.
+4. tag `vX.Y.Z` on the commit that carries the bump and push the tag: the
+   `windows` workflow publishes the Windows ZIP to that release by itself;
+   attach the DMG from step 3 by hand.
 
 Do not pass `-v` / `-Version` to produce a release package: an override that
 disagrees with `CMakeLists.txt` puts a version in the file name that nothing in
@@ -521,7 +552,7 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j8
 Produces `dist/CamVJ-<version>-macos-<arch>.dmg` with `CamVJ.app`, an
 Applications symlink (drag-to-install), and `READ_ME_FIRST.txt` (Gatekeeper,
 camera permission, LED wall path, OBS Virtual Camera). On the current release
-host this is `dist/CamVJ-1.0.0-macos-arm64.dmg`; Intel Macs can build a local
+host this is `dist/CamVJ-1.1.0-macos-arm64.dmg`; Intel Macs can build a local
 `macos-x64` package, but no universal binary is produced by the script. Inside
 the bundle the executable remains `atem_fx` and the bundle id remains
 `fx.atem.engine` so an existing camera TCC grant is not invalidated. Shaders
@@ -553,6 +584,10 @@ anywhere and run `CamVJ.exe`. SmartScreen may warn on first launch — choose
 
 Options: `-BuildDir`, `-Version`, `-SkipSmoke`. Without `-Version` the version
 comes from `CMakeLists.txt` — see [Versioning](#versioning).
+
+The MSVC runtime is linked statically (`CMAKE_MSVC_RUNTIME_LIBRARY`), so the
+ZIP runs without the Visual C++ Redistributable. CI builds the same ZIP on
+every run — see [Windows package workflow](#windows-package-workflow).
 
 ---
 
